@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Detalle del aprendiz{% endblock %}
+{% block content %}
+<h1>{{ aprendiz.nombre }} {{ aprendiz.apellido }}</h1>
+<p><strong>Documento:</strong> {{ aprendiz.documento }}</p>
+<p><strong>Programa:</strong> {{ aprendiz.programa or '-' }} | <strong>Ficha:</strong> {{ aprendiz.ficha or '-' }}</p>
+<p><strong>Correo:</strong> {{ aprendiz.correo or '-' }} | <strong>Teléfono:</strong> {{ aprendiz.telefono or '-' }}</p>
+<p><strong>Estado:</strong> {{ aprendiz.estado }}</p>
+<p>{{ aprendiz.observaciones or '' }}</p>
+<h2>Antecedentes e historial cronológico</h2>
+<table><thead><tr><th>Fecha</th><th>Registro</th><th>Categoría</th><th>Detalle</th><th>Observaciones</th><th>Responsable</th></tr></thead><tbody>
+{% for evento in cronologia %}
+<tr><td>{{ evento.fecha }}</td><td>{{ evento.tipo_evento }}</td><td>{{ evento.categoria }}</td><td>{{ evento.detalle }}</td><td>{{ evento.observaciones or '-' }}</td><td>{{ evento.responsable or '-' }}</td></tr>
+{% else %}<tr><td colspan="6">Sin antecedentes registrados.</td></tr>{% endfor %}
+</tbody></table>
+<h2>Solicitudes de atención</h2>
+<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Motivo</th><th>Estado</th></tr></thead><tbody>
+{% for solicitud in solicitudes %}<tr><td>{{ solicitud.fecha_solicitud }}</td><td>{{ solicitud.tipo_solicitud }}</td><td>{{ solicitud.motivo }}</td><td>{{ solicitud.estado }}</td></tr>{% else %}<tr><td colspan="4">Sin solicitudes registradas.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

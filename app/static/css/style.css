@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f4f7f9; color: #263238; }
+.navbar { display: flex; align-items: center; gap: 20px; padding: 12px 24px; background: #2f6f61; color: white; }
+.navbar a { color: white; text-decoration: none; }
+.navbar .usuario { margin-left: auto; }
+.contenedor { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.tarjeta { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px #dbe4e1; }
+.tarjeta strong { display: block; font-size: 28px; color: #2f6f61; }
+table { width: 100%; border-collapse: collapse; background: white; }
+th, td { border-bottom: 1px solid #ddd; padding: 10px; text-align: left; }
+.acciones { display: flex; gap: 8px; }
+.boton, button { display: inline-block; border: 0; border-radius: 5px; background: #2f6f61; color: white; padding: 8px 12px; text-decoration: none; cursor: pointer; }
+.boton-secundario { background: #607d8b; }
+.formulario { max-width: 700px; background: white; border-radius: 8px; padding: 20px; }
+.campo { margin-bottom: 14px; }
+.campo label { display: block; margin-bottom: 5px; font-weight: bold; }
+.campo input, .campo select, .campo textarea { width: 100%; padding: 9px; border: 1px solid #bbb; border-radius: 4px; }
+.flash { padding: 10px; margin-bottom: 12px; border-radius: 4px; }
+.success { background: #dff0df; } .danger { background: #f8d7da; } .warning { background: #fff3cd; }

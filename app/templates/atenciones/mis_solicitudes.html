@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Mis solicitudes e historial{% endblock %}
+{% block content %}
+<div class="acciones">
+  <h1>Mis solicitudes e historial</h1>
+  {% if aprendiz %}<a class="boton" href="{{ url_for('atenciones.solicitar') }}">Solicitar atención</a>{% endif %}
+</div>
+<h2>Mis solicitudes</h2>
+<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Motivo</th><th>Fecha preferida</th><th>Estado</th></tr></thead><tbody>
+{% for solicitud in solicitudes %}
+<tr><td>{{ solicitud.fecha_solicitud }}</td><td>{{ solicitud.tipo_solicitud }}</td><td>{{ solicitud.motivo }}</td><td>{{ solicitud.fecha_cita or '-' }}</td><td>{{ solicitud.estado }}</td></tr>
+{% else %}<tr><td colspan="5">No tienes solicitudes registradas.</td></tr>{% endfor %}
+</tbody></table>
+<h2>Mis atenciones</h2>
+<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Motivo</th><th>Observaciones</th><th>Estado</th></tr></thead><tbody>
+{% for atencion in atenciones %}
+<tr><td>{{ atencion.fecha }}</td><td>{{ atencion.tipo }}</td><td>{{ atencion.motivo }}</td><td>{{ atencion.observaciones or atencion.descripcion or '-' }}</td><td>{{ atencion.estado }}</td></tr>
+{% else %}<tr><td colspan="5">No tienes atenciones registradas.</td></tr>{% endfor %}
+</tbody></table>
+<h2>Mis seguimientos autorizados</h2>
+<table><thead><tr><th>Fecha</th><th>Descripción</th><th>Estado</th></tr></thead><tbody>
+{% for seguimiento in seguimientos %}
+<tr><td>{{ seguimiento.fecha }}</td><td>{{ seguimiento.descripcion }}</td><td>{{ seguimiento.estado }}</td></tr>
+{% else %}<tr><td colspan="3">No tienes seguimientos registrados.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

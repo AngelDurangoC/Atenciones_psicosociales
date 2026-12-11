@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Detalle del seguimiento{% endblock %}
+{% block content %}
+<h1>Seguimiento #{{ seguimiento.id }}</h1>
+<p><strong>Aprendiz:</strong> {{ seguimiento.nombre }} {{ seguimiento.apellido }} ({{ seguimiento.documento }})</p>
+<p><strong>Atención:</strong> #{{ seguimiento.atencion_id }}</p>
+<p><strong>Fecha de sesión:</strong> {{ seguimiento.fecha }} | <strong>Registrado:</strong> {{ seguimiento.creado_en }}</p>
+<p><strong>Estado:</strong> {{ seguimiento.estado }}</p>
+<p><strong>Profesional responsable:</strong> {{ seguimiento.responsable or 'Sin asignar' }}</p>
+<p>{{ seguimiento.descripcion }}</p>
+{% endblock %}

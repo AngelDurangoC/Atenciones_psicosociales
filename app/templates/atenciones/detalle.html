@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Detalle de atención{% endblock %}
+{% block content %}
+<h1>Atención #{{ atencion.id }}</h1>
+<p><strong>Aprendiz:</strong> {{ atencion.nombre }} {{ atencion.apellido }} ({{ atencion.documento }})</p>
+<p><strong>Fecha:</strong> {{ atencion.fecha }} | <strong>Tipo:</strong> {{ atencion.tipo }}</p>
+<p><strong>Profesional responsable:</strong> {{ atencion.profesional or 'Sin asignar' }}</p>
+<p><strong>Coordinación:</strong> {{ atencion.coordinacion or '-' }}</p>
+<p><strong>Motivo:</strong> {{ atencion.motivo }}</p>
+<p><strong>Observaciones:</strong> {{ atencion.observaciones or atencion.descripcion or '-' }}</p>
+<p><strong>Estado:</strong> {{ atencion.estado }}</p>
+<div class="acciones"><h2>Seguimientos</h2><a class="boton" href="{{ url_for('seguimientos.nuevo_por_atencion', atencion_id=atencion.id) }}">Registrar seguimiento</a></div>
+<table><thead><tr><th>Fecha</th><th>Descripción</th><th>Profesional</th><th>Creado</th></tr></thead><tbody>
+{% for seguimiento in seguimientos %}
+<tr><td>{{ seguimiento.fecha }}</td><td>{{ seguimiento.descripcion }}</td><td>{{ seguimiento.responsable or '-' }}</td><td>{{ seguimiento.creado_en }}</td></tr>
+{% else %}<tr><td colspan="4">No hay seguimientos registrados.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

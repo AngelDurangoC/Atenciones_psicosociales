@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Atenciones Psicosociales{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% if session.usuario_id %}
+  <nav class="navbar">
+    <a href="{{ url_for('inicio.index') }}"><strong>Bienestar</strong></a>
+    {% if session.usuario_rol == 'aprendiz' %}
+      <a href="{{ url_for('atenciones.mis_solicitudes') }}">Mis solicitudes e historial</a>
+      <a href="{{ url_for('atenciones.solicitar') }}">Solicitar atención</a>
+    {% elif session.usuario_rol == 'profesional' %}
+      <a href="{{ url_for('aprendices.lista') }}">Buscar aprendiz</a>
+      <a href="{{ url_for('atenciones.lista') }}">Atenciones</a>
+      <a href="{{ url_for('seguimientos.lista') }}">Seguimientos</a>
+    {% elif session.usuario_rol == 'coordinador' %}
+      <a href="{{ url_for('estadisticas.index') }}">Estadísticas</a>
+    {% elif session.usuario_rol == 'administrador' %}
+      <a href="{{ url_for('admin.usuarios') }}">Gestionar perfiles y roles</a>
+      <a href="{{ url_for('auditoria.index') }}">Registro de auditoría</a>
+    {% endif %}
+    <form class="usuario" method="post" action="{{ url_for('logout') }}">
+      <button type="submit">Cerrar sesión ({{ session.usuario_nombre }})</button>
+    </form>
+  </nav>
+  {% endif %}
+  <main class="contenedor">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for categoria, mensaje in mensajes %}
+        <div class="flash {{ categoria }}">{{ mensaje }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</html>
