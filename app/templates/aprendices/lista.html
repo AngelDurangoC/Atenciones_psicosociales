@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Aprendices{% endblock %}
+{% block content %}
+<div class="acciones"><h1>Aprendices</h1><a class="boton" href="{{ url_for('aprendices.nuevo') }}">Nuevo aprendiz</a></div>
+<form method="get" class="campo"><input name="q" value="{{ request.args.get('q','') }}" placeholder="Buscar por documento, nombre o ficha"></form>
+<table><thead><tr><th>Documento</th><th>Nombre</th><th>Programa</th><th>Ficha</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for aprendiz in aprendices %}
+<tr><td>{{ aprendiz.documento }}</td><td>{{ aprendiz.nombre }} {{ aprendiz.apellido }}</td><td>{{ aprendiz.programa or '' }}</td><td>{{ aprendiz.ficha or '' }}</td><td>{{ aprendiz.estado }}</td><td><a href="{{ url_for('aprendices.detalle', aprendiz_id=aprendiz.id) }}">Ver</a></td></tr>
+{% else %}<tr><td colspan="6">No hay aprendices registrados.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

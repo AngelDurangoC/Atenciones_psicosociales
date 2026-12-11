@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Aprendiz{% endblock %}
+{% block content %}
+<h1>{{ 'Editar' if aprendiz else 'Nuevo' }} aprendiz</h1>
+<form class="formulario" method="post">
+  <div class="campo"><label>Documento</label><input name="documento" value="{{ aprendiz.documento if aprendiz else '' }}" required></div>
+  <div class="campo"><label>Nombre</label><input name="nombre" value="{{ aprendiz.nombre if aprendiz else '' }}" required></div>
+  <div class="campo"><label>Apellido</label><input name="apellido" value="{{ aprendiz.apellido if aprendiz else '' }}" required></div>
+  <div class="campo"><label>Correo</label><input name="correo" type="email" value="{{ aprendiz.correo if aprendiz else '' }}"></div>
+  <div class="campo"><label>Teléfono</label><input name="telefono" value="{{ aprendiz.telefono if aprendiz else '' }}"></div>
+  <div class="campo"><label>Programa</label><input name="programa" value="{{ aprendiz.programa if aprendiz else '' }}"></div>
+  <div class="campo"><label>Ficha</label><input name="ficha" value="{{ aprendiz.ficha if aprendiz else '' }}"></div>
+  <div class="campo"><label>Estado</label><select name="estado"><option {% if not aprendiz or aprendiz.estado == 'Activo' %}selected{% endif %}>Activo</option><option {% if aprendiz and aprendiz.estado == 'Inactivo' %}selected{% endif %}>Inactivo</option></select></div>
+  <div class="campo"><label>Observaciones</label><textarea name="observaciones">{{ aprendiz.observaciones if aprendiz else '' }}</textarea></div>
+  <button type="submit">Guardar</button>
+</form>
+{% endblock %}

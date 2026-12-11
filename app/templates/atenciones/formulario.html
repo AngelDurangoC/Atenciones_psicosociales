@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Atención{% endblock %}
+{% block content %}
+<h1>{{ 'Editar' if atencion else 'Nueva' }} atención</h1>
+<form class="formulario" method="post">
+  <div class="campo"><label>Aprendiz</label><select name="aprendiz_id" required><option value="">Seleccione...</option>{% for aprendiz in aprendices %}<option value="{{ aprendiz.id }}" {% if atencion and atencion.aprendiz_id == aprendiz.id %}selected{% endif %}>{{ aprendiz.documento }} - {{ aprendiz.nombre }} {{ aprendiz.apellido }}</option>{% endfor %}</select></div>
+  <div class="campo"><label>Fecha</label><input type="date" name="fecha" value="{{ atencion.fecha if atencion else '' }}" required></div>
+  <div class="campo"><label>Tipo</label><input name="tipo" value="{{ atencion.tipo if atencion else '' }}" required></div>
+  <div class="campo"><label>Modalidad</label><input name="modalidad" value="{{ atencion.modalidad if atencion else '' }}"></div>
+  <div class="campo"><label>Coordinación</label><input name="coordinacion" value="{{ atencion.coordinacion if atencion else '' }}"></div>
+  <div class="campo"><label>Motivo</label><textarea name="motivo" required>{{ atencion.motivo if atencion else '' }}</textarea></div>
+  <div class="campo"><label>Descripción</label><textarea name="descripcion">{{ atencion.descripcion if atencion else '' }}</textarea></div>
+  <div class="campo"><label>Estado</label><select name="estado"><option {% if not atencion or atencion.estado == 'Abierta' %}selected{% endif %}>Abierta</option><option {% if atencion and atencion.estado == 'Cerrada' %}selected{% endif %}>Cerrada</option></select></div>
+  <button type="submit">Guardar</button>
+</form>
+{% endblock %}
