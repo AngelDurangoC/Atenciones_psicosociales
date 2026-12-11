@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from ..db import get_db
 
 
@@ -12,10 +14,10 @@ def listar_seguimientos(atencion_id=None):
                LEFT JOIN usuarios u ON u.id = s.responsable_id"""
     if atencion_id:
         return db.execute(
-            query + " WHERE s.atencion_id = ? ORDER BY s.fecha ASC, s.id ASC",
+            query + " WHERE s.atencion_id = ? ORDER BY s.creado_en ASC, s.id ASC",
             (atencion_id,),
         ).fetchall()
-    return db.execute(query + " ORDER BY s.fecha DESC, s.id DESC").fetchall()
+    return db.execute(query + " ORDER BY s.creado_en ASC, s.id ASC").fetchall()
 
 
 def obtener_seguimiento(seguimiento_id):
@@ -33,16 +35,39 @@ def obtener_seguimiento(seguimiento_id):
 
 def crear_seguimiento(datos):
     db = get_db()
-    cursor = db.execute(
-        """INSERT INTO seguimientos
-           (atencion_id, fecha, descripcion, responsable_id, estado)
-           VALUES (?, ?, ?, ?, ?)""",
-        (
-            datos["atencion_id"], datos["fecha"], datos["descripcion"],
-            datos.get("responsable_id"), datos.get("estado", "Pendiente"),
-        ),
-    )
-    db.commit()
+    fecha = (datos.get("fecha") or "").strip()
+    descripcion = (datos.get("descripcion") or "").strip()
+    if not fecha or not descripcion:
+        raise ValueError("Fecha y descripción son obligatorias.")
+    try:
+        datetime.strptime(fecha, "%Y-%m-%d")
+    except ValueError as error:
+        raise ValueError("La fecha del seguimiento no es válida.") from error
+
+    profesional = db.execute(
+        """SELECT id FROM usuarios
+           WHERE id = ? AND rol = 'profesional' AND activo = 1""",
+        (datos.get("responsable_id"),),
+    ).fetchone()
+    if profesional is None:
+        raise ValueError("No hay un profesional autenticado válido para registrar el seguimiento.")
+    if db.execute(
+        "SELECT 1 FROM atenciones WHERE id = ?",
+        (datos.get("atencion_id"),),
+    ).fetchone() is None:
+        raise ValueError("La atención seleccionada no existe.")
+
+    creado_en = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")
+    with db:
+        cursor = db.execute(
+            """INSERT INTO seguimientos
+               (atencion_id, fecha, descripcion, responsable_id, estado, creado_en)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (
+                datos["atencion_id"], fecha, descripcion,
+                profesional["id"], datos.get("estado", "Pendiente"), creado_en,
+            ),
+        )
     return cursor.lastrowid
 
 

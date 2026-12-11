@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Auditoría{% endblock %}
+{% block content %}
+<h1>Registro de Auditoría</h1>
+<form method="get" class="formulario" style="max-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+  <div class="campo"><label>Usuario</label><select name="usuario"><option value="">Todos</option>{% for usuario in usuarios %}<option value="{{ usuario.id }}" {% if request.args.get('usuario')|int == usuario.id %}selected{% endif %}>{{ usuario.nombre }}</option>{% endfor %}</select></div>
+  <div class="campo"><label>Acción</label><input name="accion" value="{{ request.args.get('accion','') }}"></div>
+  <div class="campo"><label>Desde</label><input type="date" name="desde" value="{{ request.args.get('desde','') }}"></div>
+  <div class="campo"><label>Hasta</label><input type="date" name="hasta" value="{{ request.args.get('hasta','') }}"></div>
+  <button type="submit">Filtrar</button>
+</form>
+<table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Entidad ID</th><th>Detalle</th></tr></thead><tbody>
+{% for registro in registros %}
+<tr><td>{{ registro.fecha }}</td><td>{{ registro.actor_nombre }}</td><td>{{ registro.accion }}</td><td>{{ registro.entidad or '-' }}</td><td>{{ registro.entidad_id or '-' }}</td><td>{{ registro.detalle or '-' }}</td></tr>
+{% else %}<tr><td colspan="6">No hay registros de auditoría.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

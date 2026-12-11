@@ -10,14 +10,22 @@
   {% if session.usuario_id %}
   <nav class="navbar">
     <a href="{{ url_for('inicio.index') }}"><strong>Bienestar</strong></a>
-    <a href="{{ url_for('aprendices.lista') }}">Aprendices</a>
-    <a href="{{ url_for('atenciones.lista') }}">Atenciones</a>
-    <a href="{{ url_for('seguimientos.lista') }}">Seguimientos</a>
-    <a href="{{ url_for('estadisticas.index') }}">Estadísticas</a>
-    {% if session.usuario_rol == 'administrador' %}
-      <a href="{{ url_for('admin.usuarios') }}">Administración</a>
+    {% if session.usuario_rol == 'aprendiz' %}
+      <a href="{{ url_for('atenciones.mis_solicitudes') }}">Mis solicitudes e historial</a>
+      <a href="{{ url_for('atenciones.solicitar') }}">Solicitar atención</a>
+    {% elif session.usuario_rol == 'profesional' %}
+      <a href="{{ url_for('aprendices.lista') }}">Buscar aprendiz</a>
+      <a href="{{ url_for('atenciones.lista') }}">Atenciones</a>
+      <a href="{{ url_for('seguimientos.lista') }}">Seguimientos</a>
+    {% elif session.usuario_rol == 'coordinador' %}
+      <a href="{{ url_for('estadisticas.index') }}">Estadísticas</a>
+    {% elif session.usuario_rol == 'administrador' %}
+      <a href="{{ url_for('admin.usuarios') }}">Gestionar perfiles y roles</a>
+      <a href="{{ url_for('auditoria.index') }}">Registro de auditoría</a>
     {% endif %}
-    <a class="usuario" href="{{ url_for('logout') }}">Salir ({{ session.usuario_nombre }})</a>
+    <form class="usuario" method="post" action="{{ url_for('logout') }}">
+      <button type="submit">Cerrar sesión ({{ session.usuario_nombre }})</button>
+    </form>
   </nav>
   {% endif %}
   <main class="contenedor">

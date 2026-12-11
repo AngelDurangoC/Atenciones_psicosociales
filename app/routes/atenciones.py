@@ -1,21 +1,70 @@
+import sqlite3
+
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
-from ..auth import login_required
+from ..auth import aprendiz_required, profesional_required
 from ..auditoria import registrar_accion
-from ..models.aprendices import listar_aprendices
 from ..models.atenciones import (
-    actualizar_atencion,
     crear_atencion,
     listar_atenciones,
     obtener_atencion,
 )
+from ..models.solicitudes import crear_solicitud, listar_solicitudes
+from ..models.usuarios import obtener_aprendiz_por_usuario
+from ..services.historial import historial_aprendiz
 
 
 bp = Blueprint("atenciones", __name__)
 
 
+@bp.route("/mis-solicitudes")
+@aprendiz_required
+def mis_solicitudes():
+    aprendiz = obtener_aprendiz_por_usuario(session["usuario_id"])
+    if aprendiz is None:
+        flash("Tu perfil de aprendiz aún no está vinculado. Contacta al administrador.", "warning")
+        return render_template(
+            "atenciones/mis_solicitudes.html",
+            aprendiz=None,
+            solicitudes=[],
+            atenciones=[],
+            seguimientos=[],
+        )
+    historial = historial_aprendiz(aprendiz["id"])
+    return render_template(
+        "atenciones/mis_solicitudes.html",
+        aprendiz=aprendiz,
+        solicitudes=listar_solicitudes(aprendiz["id"]),
+        atenciones=historial["atenciones"],
+        seguimientos=historial["seguimientos"],
+    )
+
+
+@bp.route("/solicitar", methods=["GET", "POST"])
+@aprendiz_required
+def solicitar():
+    aprendiz = obtener_aprendiz_por_usuario(session["usuario_id"])
+    if aprendiz is None:
+        flash("Tu perfil de aprendiz aún no está vinculado. Contacta al administrador.", "warning")
+        return redirect(url_for("atenciones.mis_solicitudes"))
+    if request.method == "POST":
+        try:
+            solicitud_id = crear_solicitud(aprendiz["id"], request.form)
+            registrar_accion(
+                "solicitud_atencion",
+                "solicitud_atencion",
+                solicitud_id,
+                "Solicitud enviada por el aprendiz",
+            )
+            flash("Tu solicitud fue enviada correctamente.", "success")
+            return redirect(url_for("atenciones.mis_solicitudes"))
+        except ValueError as error:
+            flash(str(error), "danger")
+    return render_template("atenciones/solicitud.html")
+
+
 @bp.route("/")
-@login_required
+@profesional_required
 def lista():
     atenciones = listar_atenciones(
         request.args.get("profesional", type=int),
@@ -27,54 +76,44 @@ def lista():
     return render_template(
         "atenciones/lista.html",
         atenciones=atenciones,
-        profesionales=listar_usuarios(),
+        profesionales=listar_usuarios("profesional"),
     )
 
 
 @bp.route("/nueva", methods=["GET", "POST"])
-@login_required
+@profesional_required
 def nueva():
     if request.method == "POST":
         datos = request.form.to_dict()
         datos["usuario_id"] = session.get("usuario_id")
         try:
             atencion_id = crear_atencion(datos)
-            registrar_accion("crear", "atencion", atencion_id)
+            registrar_accion(
+                "registrar_atencion",
+                "atencion",
+                atencion_id,
+                f"Atención #{atencion_id} registrada por el profesional autenticado.",
+            )
             flash("Atención registrada correctamente.", "success")
             return redirect(url_for("atenciones.lista"))
-        except Exception:
+        except (KeyError, ValueError, sqlite3.IntegrityError):
             flash("No fue posible registrar la atención.", "danger")
     return render_template(
         "atenciones/formulario.html",
         atencion=None,
-        aprendices=listar_aprendices(),
     )
 
 
 @bp.route("/<int:atencion_id>")
-@login_required
+@profesional_required
 def detalle(atencion_id):
     atencion = obtener_atencion(atencion_id)
     if atencion is None:
         flash("Atención no encontrada.", "warning")
         return redirect(url_for("atenciones.lista"))
-    return render_template("atenciones/detalle.html", atencion=atencion)
-
-
-@bp.route("/<int:atencion_id>/editar", methods=["GET", "POST"])
-@login_required
-def editar(atencion_id):
-    atencion = obtener_atencion(atencion_id)
-    if atencion is None:
-        flash("Atención no encontrada.", "warning")
-        return redirect(url_for("atenciones.lista"))
-    if request.method == "POST":
-        actualizar_atencion(atencion_id, request.form.to_dict())
-        registrar_accion("editar", "atencion", atencion_id)
-        flash("Atención actualizada correctamente.", "success")
-        return redirect(url_for("atenciones.detalle", atencion_id=atencion_id))
+    from ..models.seguimientos import listar_seguimientos
     return render_template(
-        "atenciones/formulario.html",
+        "atenciones/detalle.html",
         atencion=atencion,
-        aprendices=listar_aprendices(),
+        seguimientos=listar_seguimientos(atencion_id),
     )

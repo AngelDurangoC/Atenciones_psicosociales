@@ -83,5 +83,25 @@ def atenciones_por_coordinacion(profesional_id=None, coordinacion=None, desde=No
     return db.execute(query, params).fetchall()
 
 
+def atenciones_por_programa(profesional_id=None, coordinacion=None, desde=None, hasta=None):
+    db = get_db()
+    query = """SELECT COALESCE(NULLIF(p.programa, ''), 'Sin programa') AS programa,
+                      COUNT(*) AS total
+               FROM atenciones a
+               JOIN aprendices p ON p.id = a.aprendiz_id
+               WHERE 1=1"""
+    params = []
+    if profesional_id:
+        query += " AND a.usuario_id = ?"; params.append(profesional_id)
+    if coordinacion:
+        query += " AND COALESCE(a.coordinacion, '') = ?"; params.append(coordinacion)
+    if desde:
+        query += " AND a.fecha >= ?"; params.append(desde)
+    if hasta:
+        query += " AND a.fecha <= ?"; params.append(hasta)
+    query += " GROUP BY COALESCE(NULLIF(p.programa, ''), 'Sin programa') ORDER BY total DESC"
+    return db.execute(query, params).fetchall()
+
+
 def estadisticas():
     return resumen_general()

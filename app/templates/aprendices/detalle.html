@@ -7,13 +7,14 @@
 <p><strong>Correo:</strong> {{ aprendiz.correo or '-' }} | <strong>Teléfono:</strong> {{ aprendiz.telefono or '-' }}</p>
 <p><strong>Estado:</strong> {{ aprendiz.estado }}</p>
 <p>{{ aprendiz.observaciones or '' }}</p>
-<a class="boton" href="{{ url_for('aprendices.editar', aprendiz_id=aprendiz.id) }}">Editar</a>
-<h2>Historial de atenciones</h2>
-<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Motivo</th><th>Profesional</th><th>Estado</th></tr></thead><tbody>
-{% for atencion in atenciones %}<tr><td>{{ atencion.fecha }}</td><td>{{ atencion.tipo }}</td><td>{{ atencion.motivo }}</td><td>{{ atencion.profesional or '-' }}</td><td>{{ atencion.estado }}</td></tr>{% else %}<tr><td colspan="5">Sin atenciones registradas.</td></tr>{% endfor %}
+<h2>Antecedentes e historial cronológico</h2>
+<table><thead><tr><th>Fecha</th><th>Registro</th><th>Categoría</th><th>Detalle</th><th>Observaciones</th><th>Responsable</th></tr></thead><tbody>
+{% for evento in cronologia %}
+<tr><td>{{ evento.fecha }}</td><td>{{ evento.tipo_evento }}</td><td>{{ evento.categoria }}</td><td>{{ evento.detalle }}</td><td>{{ evento.observaciones or '-' }}</td><td>{{ evento.responsable or '-' }}</td></tr>
+{% else %}<tr><td colspan="6">Sin antecedentes registrados.</td></tr>{% endfor %}
 </tbody></table>
-<h2>Historial de seguimientos</h2>
-<table><thead><tr><th>Fecha</th><th>Descripción</th><th>Estado</th></tr></thead><tbody>
-{% for seguimiento in seguimientos %}<tr><td>{{ seguimiento.fecha }}</td><td>{{ seguimiento.descripcion }}</td><td>{{ seguimiento.estado }}</td></tr>{% else %}<tr><td colspan="3">Sin seguimientos registrados.</td></tr>{% endfor %}
+<h2>Solicitudes de atención</h2>
+<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Motivo</th><th>Estado</th></tr></thead><tbody>
+{% for solicitud in solicitudes %}<tr><td>{{ solicitud.fecha_solicitud }}</td><td>{{ solicitud.tipo_solicitud }}</td><td>{{ solicitud.motivo }}</td><td>{{ solicitud.estado }}</td></tr>{% else %}<tr><td colspan="4">Sin solicitudes registradas.</td></tr>{% endfor %}
 </tbody></table>
 {% endblock %}

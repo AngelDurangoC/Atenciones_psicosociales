@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Solicitar atención{% endblock %}
+{% block content %}
+<h1>Solicitar atención psicosocial</h1>
+<form class="formulario" method="post">
+  <div class="campo">
+    <label for="tipo_solicitud">Tipo de solicitud</label>
+    <select id="tipo_solicitud" name="tipo_solicitud" required>
+      <option value="">Selecciona una opción</option>
+      <option value="Cita">Agendar cita</option>
+      <option value="Atención">Solicitar atención</option>
+    </select>
+  </div>
+  <div class="campo"><label for="fecha_cita">Fecha preferida (opcional)</label><input id="fecha_cita" name="fecha_cita" type="date"></div>
+  <div class="campo"><label for="motivo">Motivo</label><textarea id="motivo" name="motivo" required></textarea></div>
+  <div class="campo"><label for="descripcion">Información adicional (opcional)</label><textarea id="descripcion" name="descripcion"></textarea></div>
+  <button type="submit">Enviar solicitud</button>
+</form>
+{% endblock %}

@@ -14,8 +14,10 @@ def index():
     db = get_db()
     usuario_id = request.args.get("usuario", type=int)
     accion = request.args.get("accion")
+    desde = request.args.get("desde")
+    hasta = request.args.get("hasta")
     query = """
-        SELECT a.*, u.nombre AS usuario_nombre 
+        SELECT a.*, COALESCE(a.usuario_nombre, u.nombre, 'Sistema') AS actor_nombre
         FROM auditoria a 
         LEFT JOIN usuarios u ON u.id = a.usuario_id
         WHERE 1=1
@@ -27,6 +29,12 @@ def index():
     if accion:
         query += " AND a.accion = ?"
         params.append(accion)
+    if desde:
+        query += " AND date(a.fecha) >= date(?)"
+        params.append(desde)
+    if hasta:
+        query += " AND date(a.fecha) <= date(?)"
+        params.append(hasta)
     query += " ORDER BY a.fecha DESC, a.id DESC"
     registros = db.execute(query, params).fetchall()
     return render_template("auditoria/index.html", registros=registros, usuarios=listar_usuarios())

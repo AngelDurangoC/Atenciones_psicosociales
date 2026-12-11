@@ -2,9 +2,20 @@
 {% block title %}Administración{% endblock %}
 {% block content %}
 <div class="acciones"><h1>Usuarios</h1><a class="boton" href="{{ url_for('admin.nuevo_usuario') }}">Nuevo usuario</a></div>
-<table><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Activo</th><th></th></tr></thead><tbody>
+<table><thead><tr><th>Nombre</th><th>Documento</th><th>Identificador</th><th>Rol</th><th>Activo</th><th>Acciones</th></tr></thead><tbody>
 {% for usuario in usuarios %}
-<tr><td>{{ usuario.nombre }}</td><td>{{ usuario.usuario }}</td><td>{{ usuario.rol }}</td><td>{{ 'Sí' if usuario.activo else 'No' }}</td><td><a href="{{ url_for('admin.editar_usuario', usuario_id=usuario.id) }}">Editar</a></td></tr>
-{% else %}<tr><td colspan="5">No hay usuarios.</td></tr>{% endfor %}
+<tr>
+  <td>{{ usuario.nombre }}</td><td>{{ usuario.documento or '-' }}</td><td>{{ usuario.usuario }}</td>
+  <td>{{ usuario.rol }}</td><td>{{ 'Sí' if usuario.activo else 'No' }}</td>
+  <td>
+    <a href="{{ url_for('admin.editar_usuario', usuario_id=usuario.id) }}">Editar</a>
+    {% if usuario.activo and usuario.id != session.usuario_id %}
+    <form method="post" action="{{ url_for('admin.eliminar_usuario', usuario_id=usuario.id) }}" style="display:inline">
+      <button type="submit">Desactivar</button>
+    </form>
+    {% endif %}
+  </td>
+</tr>
+{% else %}<tr><td colspan="6">No hay usuarios.</td></tr>{% endfor %}
 </tbody></table>
 {% endblock %}

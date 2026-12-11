@@ -4,6 +4,7 @@ from ..auth import coordinador_required
 from ..models.estadisticas import (
     atenciones_por_coordinacion,
     atenciones_por_mes,
+    atenciones_por_programa,
     atenciones_por_profesional,
     atenciones_por_tipo,
     resumen_general,
@@ -28,5 +29,6 @@ def index():
         por_mes=atenciones_por_mes(profesional_id, coordinacion, desde, hasta),
         por_profesional=atenciones_por_profesional(profesional_id, coordinacion, desde, hasta),
         por_coordinacion=atenciones_por_coordinacion(profesional_id, coordinacion, desde, hasta),
-        profesionales=listar_usuarios(),
+        por_programa=atenciones_por_programa(profesional_id, coordinacion, desde, hasta),
+        profesionales=listar_usuarios("profesional"),
     )

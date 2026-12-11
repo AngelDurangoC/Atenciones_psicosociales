@@ -8,8 +8,9 @@ def listar_aprendices(busqueda=None):
         return db.execute(
             """SELECT * FROM aprendices
                WHERE documento LIKE ? OR nombre LIKE ? OR apellido LIKE ? OR ficha LIKE ?
+                  OR COALESCE(nombre, '') || ' ' || COALESCE(apellido, '') LIKE ?
                ORDER BY nombre, apellido""",
-            (termino, termino, termino, termino),
+            (termino, termino, termino, termino, termino),
         ).fetchall()
     return db.execute("SELECT * FROM aprendices ORDER BY nombre, apellido").fetchall()
 

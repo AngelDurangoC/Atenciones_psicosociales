@@ -3,10 +3,13 @@
 {% block content %}
 <h1>{{ 'Editar' if seguimiento else 'Nuevo' }} seguimiento</h1>
 <form class="formulario" method="post">
-  <div class="campo"><label>Atención</label><select name="atencion_id" required><option value="">Seleccione...</option>{% for atencion in atenciones %}<option value="{{ atencion.id }}" {% if seguimiento and seguimiento.atencion_id == atencion.id %}selected{% endif %}>#{{ atencion.id }} - {{ atencion.nombre }} {{ atencion.apellido }} - {{ atencion.tipo }}</option>{% endfor %}</select></div>
+  {% if atencion_fija %}
+  <p>Atención #{{ atencion_fija.id }} — {{ atencion_fija.nombre }} {{ atencion_fija.apellido }} ({{ atencion_fija.documento }})</p>
+  {% else %}
+  <div class="campo"><label>Atención</label><select name="atencion_id" required><option value="">Seleccione...</option>{% for atencion in atenciones %}<option value="{{ atencion.id }}">{{ atencion.documento }} - {{ atencion.nombre }} {{ atencion.apellido }} - {{ atencion.tipo }}</option>{% endfor %}</select></div>
+  {% endif %}
   <div class="campo"><label>Fecha</label><input type="date" name="fecha" value="{{ seguimiento.fecha if seguimiento else '' }}" required></div>
   <div class="campo"><label>Descripción</label><textarea name="descripcion" required>{{ seguimiento.descripcion if seguimiento else '' }}</textarea></div>
-  <div class="campo"><label>Estado</label><select name="estado"><option {% if not seguimiento or seguimiento.estado == 'Pendiente' %}selected{% endif %}>Pendiente</option><option {% if seguimiento and seguimiento.estado == 'Completado' %}selected{% endif %}>Completado</option></select></div>
-  <button type="submit">Guardar</button>
+  <button type="submit">Registrar seguimiento</button>
 </form>
 {% endblock %}

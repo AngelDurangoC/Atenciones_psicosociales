@@ -1,19 +1,18 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, redirect, session, url_for
 
 from ..auth import login_required
-from ..models.estadisticas import resumen_general
 
 
 bp = Blueprint("inicio", __name__)
 
 
-@bp.route("/")
-@login_required
-def index():
-    return render_template("inicio/index.html", resumen=resumen_general())
-
-
 @bp.route("/inicio")
 @login_required
-def inicio():
-    return index()
+def index():
+    rutas_por_rol = {
+        "aprendiz": "atenciones.mis_solicitudes",
+        "profesional": "aprendices.lista",
+        "coordinador": "estadisticas.index",
+        "administrador": "admin.usuarios",
+    }
+    return redirect(url_for(rutas_por_rol[session["usuario_rol"]]))

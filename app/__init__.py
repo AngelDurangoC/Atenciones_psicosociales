@@ -36,11 +36,32 @@ def create_app(test_config=None):
     app.register_blueprint(admin_bp, url_prefix="/admin")
     app.register_blueprint(auditoria_bp, url_prefix="/auditoria")
 
+    def panel_por_rol(rol):
+        destinos = {
+            "aprendiz": "atenciones.mis_solicitudes",
+            "profesional": "aprendices.lista",
+            "coordinador": "estadisticas.index",
+            "administrador": "admin.usuarios",
+        }
+        return redirect(url_for(destinos[rol]))
+
     @app.route("/login", methods=["GET", "POST"])
+    @app.route("/", methods=["GET", "POST"])
     def login():
+        if session.get("usuario_id"):
+            usuario = get_db().execute(
+                "SELECT nombre, rol, activo FROM usuarios WHERE id = ?",
+                (session["usuario_id"],),
+            ).fetchone()
+            if usuario is not None and usuario["activo"]:
+                session["usuario_nombre"] = usuario["nombre"]
+                session["usuario_rol"] = usuario["rol"]
+                session.pop("usuario_pin", None)
+                return panel_por_rol(usuario["rol"])
+            session.clear()
         if request.method == "POST":
             pin = request.form.get("pin", "").strip()
-            if pin and len(pin) >= 4 and len(pin) <= 6 and pin.isdigit():
+            if len(pin) in (4, 5, 6) and pin.isascii() and pin.isdigit():
                 db = get_db()
                 row = db.execute(
                     "SELECT * FROM usuarios WHERE pin = ? AND activo = 1",
@@ -51,19 +72,27 @@ def create_app(test_config=None):
                     session["usuario_id"] = row["id"]
                     session["usuario_nombre"] = row["nombre"]
                     session["usuario_rol"] = row["rol"]
-                    session["usuario_pin"] = row["pin"]
                     from .auditoria import registrar_accion
-                    registrar_accion("login", "usuarios", row["id"], f"PIN: {pin}")
-                    return redirect(url_for("inicio.index"))
-            return render_template("login.html", error="PIN inválido. Debe ser un número de 4 a 6 dígitos.")
+                    registrar_accion("login", "usuarios", row["id"])
+                    return panel_por_rol(row["rol"])
+            return render_template(
+                "login.html",
+                error="PIN inválido. Debe ser un número de 4 a 6 dígitos.",
+                pin=pin,
+            )
         return render_template("login.html")
 
-    @app.route("/logout")
+    @app.post("/logout")
     def logout():
-        from .auditoria import registrar_accion
-        if "usuario_id" in session:
-            registrar_accion("logout", "usuarios", session["usuario_id"], f"Cierre de sesión")
-        session.clear()
+        usuario_id = session.get("usuario_id")
+        try:
+            if usuario_id is not None:
+                from .auditoria import registrar_accion
+                registrar_accion("logout", "usuarios", usuario_id)
+        except Exception:
+            app.logger.exception("No fue posible auditar el cierre de sesión.")
+        finally:
+            session.clear()
         return redirect(url_for("login"))
 
     @app.cli.command("init-db")

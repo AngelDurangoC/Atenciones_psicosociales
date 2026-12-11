@@ -22,4 +22,6 @@
 <table><thead><tr><th>Profesional</th><th>Total</th></tr></thead><tbody>{% for fila in por_profesional %}<tr><td>{{ fila.profesional }}</td><td>{{ fila.total }}</td></tr>{% else %}<tr><td colspan="2">Sin datos.</td></tr>{% endfor %}</tbody></table>
 <h2>Atenciones por coordinación</h2>
 <table><thead><tr><th>Coordinación</th><th>Total</th></tr></thead><tbody>{% for fila in por_coordinacion %}<tr><td>{{ fila.coordinacion }}</td><td>{{ fila.total }}</td></tr>{% else %}<tr><td colspan="2">Sin datos.</td></tr>{% endfor %}</tbody></table>
+<h2>Atenciones por programa</h2>
+<table><thead><tr><th>Programa</th><th>Total</th></tr></thead><tbody>{% for fila in por_programa %}<tr><td>{{ fila.programa }}</td><td>{{ fila.total }}</td></tr>{% else %}<tr><td colspan="2">Sin datos.</td></tr>{% endfor %}</tbody></table>
 {% endblock %}
