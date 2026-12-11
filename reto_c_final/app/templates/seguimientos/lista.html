@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Seguimientos{% endblock %}
+{% block content %}
+<div class="acciones"><h1>Seguimientos</h1><a class="boton" href="{{ url_for('seguimientos.nuevo') }}">Nuevo seguimiento</a></div>
+<table><thead><tr><th>Fecha</th><th>Aprendiz</th><th>Atención</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for seguimiento in seguimientos %}
+<tr><td>{{ seguimiento.fecha }}</td><td>{{ seguimiento.nombre }} {{ seguimiento.apellido }}</td><td>#{{ seguimiento.atencion_id }} - {{ seguimiento.tipo }}</td><td>{{ seguimiento.estado }}</td><td><a href="{{ url_for('seguimientos.detalle', seguimiento_id=seguimiento.id) }}">Ver</a></td></tr>
+{% else %}<tr><td colspan="5">No hay seguimientos registrados.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

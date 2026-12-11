@@ -1,0 +1,35 @@
+flowchart TD
+  A([Inicio]) --> PIN[Ingresar PIN]
+  PIN --> V{¿PIN válido y usuario activo?}
+  V -->|No| BL{¿3 intentos fallidos seguidos?}
+  BL -->|No| PIN
+  BL -->|Sí| LOCK[Bloqueo 5 minutos]
+  LOCK --> PIN
+  V -.->|Intento fallido| AU[(Auditoría)]
+  V -->|Sí| R{Rol del usuario}
+
+  R -->|Aprendiz| AP1[Mis solicitudes e historial]
+  AP1 --> AP2[Solicitar atención]
+  AP2 --> AU
+
+  R -->|Profesional| P1[Buscar aprendiz por documento o nombre]
+  P1 --> P3{¿Existe?}
+  P3 -->|No| P4[Registrar atención crea el aprendiz]
+  P3 -->|Sí| P5[Ver historial cronológico]
+  P4 --> P6[Registrar atención]
+  P5 --> P6
+  P5 --> P7[Registrar seguimiento a una atención]
+  P6 --> AU
+  P7 --> AU
+
+  R -->|Coordinador| K1[Estadísticas con filtros por profesional, coordinación y período]
+
+  R -->|Administrador| D1[Gestionar perfiles, roles y PIN]
+  D1 --> AU
+  R -->|Administrador| D2[Consultar registro de auditoría]
+
+  R -.->|1 hora sin actividad| A
+  AP1 -.->|Cerrar sesión| A
+  P1 -.->|Cerrar sesión| A
+  K1 -.->|Cerrar sesión| A
+  D2 -.->|Cerrar sesión| A

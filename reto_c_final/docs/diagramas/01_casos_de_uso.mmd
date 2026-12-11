@@ -1,0 +1,32 @@
+flowchart LR
+  AP[Aprendiz]
+  P[Profesional psicosocial]
+  C[Coordinador]
+  A[Administrador]
+
+  subgraph Sistema de Atenciones Psicosociales
+    UC0((Ingresar con PIN))
+    UC1((Solicitar atención))
+    UC2((Consultar mis solicitudes e historial))
+    UC3((Registrar atención))
+    UC4((Buscar aprendiz))
+    UC5((Consultar antecedentes e historial))
+    UC6((Registrar seguimiento))
+    UC7((Consultar estadísticas))
+    UC8((Gestionar perfiles, roles y PIN))
+    UC9((Consultar registro de auditoría))
+  end
+
+  AP --- UC0
+  P --- UC0
+  C --- UC0
+  A --- UC0
+  AP --- UC1
+  AP --- UC2
+  P --- UC3
+  P --- UC4
+  P --- UC5
+  P --- UC6
+  C --- UC7
+  A --- UC8
+  A --- UC9

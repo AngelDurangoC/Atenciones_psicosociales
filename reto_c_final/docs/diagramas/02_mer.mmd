@@ -1,0 +1,80 @@
+erDiagram
+  USUARIO ||--o| APRENDIZ : "vinculado a"
+  APRENDIZ ||--o{ SOLICITUD_ATENCION : realiza
+  SOLICITUD_ATENCION |o--o{ ATENCION : "puede originar"
+  APRENDIZ ||--o{ ATENCION : recibe
+  USUARIO |o--o{ ATENCION : "registra (profesional)"
+  ATENCION ||--o{ SEGUIMIENTO : tiene
+  USUARIO |o--o{ SEGUIMIENTO : "responsable"
+  USUARIO |o--o{ AUDITORIA : genera
+
+  USUARIO {
+    int id PK
+    string nombre
+    string documento UK
+    string usuario UK
+    string pin UK
+    string rol "aprendiz | profesional | coordinador | administrador"
+    string coordinacion
+    bool activo
+    datetime creado_en
+  }
+  APRENDIZ {
+    int id PK
+    int usuario_id FK "UK, nullable"
+    string documento UK
+    string nombre
+    string apellido
+    string correo
+    string telefono
+    string programa
+    string ficha
+    string estado
+    string observaciones
+    datetime creado_en
+  }
+  SOLICITUD_ATENCION {
+    int id PK
+    int aprendiz_id FK
+    datetime fecha_solicitud
+    date fecha_cita
+    string tipo_solicitud
+    string motivo
+    string descripcion
+    string estado
+    datetime creado_en
+  }
+  ATENCION {
+    int id PK
+    int solicitud_id FK "nullable"
+    int aprendiz_id FK
+    int usuario_id FK "profesional, nullable"
+    date fecha
+    string tipo
+    string modalidad
+    string coordinacion
+    string motivo
+    string descripcion
+    string observaciones
+    string estado
+    datetime creado_en
+  }
+  SEGUIMIENTO {
+    int id PK
+    int atencion_id FK
+    date fecha
+    string descripcion
+    int responsable_id FK "nullable"
+    string estado
+    datetime creado_en
+  }
+  AUDITORIA {
+    int id PK
+    int usuario_id FK "nullable"
+    string usuario_nombre
+    string accion
+    string entidad
+    int entidad_id
+    string detalle
+    datetime fecha
+  }

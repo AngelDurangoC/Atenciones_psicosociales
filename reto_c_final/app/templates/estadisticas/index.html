@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Estadísticas{% endblock %}
+{% block content %}
+<h1>Estadísticas</h1>
+<form method="get" class="formulario" style="max-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+  <div class="campo"><label>Profesional</label><select name="profesional"><option value="">Todos</option>{% for profesional in profesionales %}<option value="{{ profesional.id }}" {% if request.args.get('profesional')|int == profesional.id %}selected{% endif %}>{{ profesional.nombre }}</option>{% endfor %}</select></div>
+  <div class="campo"><label>Coordinación</label><input name="coordinacion" value="{{ request.args.get('coordinacion','') }}"></div>
+  <div class="campo"><label>Desde</label><input type="date" name="desde" value="{{ request.args.get('desde','') }}"></div>
+  <div class="campo"><label>Hasta</label><input type="date" name="hasta" value="{{ request.args.get('hasta','') }}"></div>
+  <button type="submit">Filtrar</button>
+</form>
+<div class="tarjetas">
+  <div class="tarjeta">Aprendices<strong>{{ resumen.aprendices }}</strong></div>
+  <div class="tarjeta">Atenciones<strong>{{ resumen.atenciones }}</strong></div>
+  <div class="tarjeta">Seguimientos<strong>{{ resumen.seguimientos }}</strong></div>
+</div>
+<h2>Atenciones por tipo</h2>
+<table><thead><tr><th>Tipo</th><th>Total</th></tr></thead><tbody>{% for fila in por_tipo %}<tr><td>{{ fila.tipo }}</td><td>{{ fila.total }}</td></tr>{% else %}<tr><td colspan="2">Sin datos.</td></tr>{% endfor %}</tbody></table>
+<h2>Atenciones por mes</h2>
+<table><thead><tr><th>Mes</th><th>Total</th></tr></thead><tbody>{% for fila in por_mes %}<tr><td>{{ fila.mes }}</td><td>{{ fila.total }}</td></tr>{% else %}<tr><td colspan="2">Sin datos.</td></tr>{% endfor %}</tbody></table>
+<h2>Atenciones por profesional</h2>
+<table><thead><tr><th>Profesional</th><th>Total</th></tr></thead><tbody>{% for fila in por_profesional %}<tr><td>{{ fila.profesional }}</td><td>{{ fila.total }}</td></tr>{% else %}<tr><td colspan="2">Sin datos.</td></tr>{% endfor %}</tbody></table>
+<h2>Atenciones por coordinación</h2>
+<table><thead><tr><th>Coordinación</th><th>Total</th></tr></thead><tbody>{% for fila in por_coordinacion %}<tr><td>{{ fila.coordinacion }}</td><td>{{ fila.total }}</td></tr>{% else %}<tr><td colspan="2">Sin datos.</td></tr>{% endfor %}</tbody></table>
+<h2>Atenciones por programa</h2>
+<table><thead><tr><th>Programa</th><th>Total</th></tr></thead><tbody>{% for fila in por_programa %}<tr><td>{{ fila.programa }}</td><td>{{ fila.total }}</td></tr>{% else %}<tr><td colspan="2">Sin datos.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

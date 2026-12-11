@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Atención{% endblock %}
+{% block content %}
+<h1>{{ 'Editar' if atencion else 'Nueva' }} atención</h1>
+<form class="formulario" method="post">
+  <p>Si el documento no está registrado, se creará un perfil básico de aprendiz al guardar.</p>
+  <div class="campo"><label>Documento del aprendiz</label><input name="documento" required></div>
+  <div class="campo"><label>Nombre completo del aprendiz</label><input name="aprendiz_nombre" required></div>
+  <div class="campo"><label>Fecha de atención</label><input type="date" name="fecha" required></div>
+  <div class="campo"><label>Tipo</label><input name="tipo" value="Atención psicosocial" required></div>
+  <div class="campo"><label>Modalidad</label><input name="modalidad" value="{{ atencion.modalidad if atencion else '' }}"></div>
+  <div class="campo"><label>Motivo de consulta</label><textarea name="motivo" required></textarea></div>
+  <div class="campo"><label>Observaciones</label><textarea name="observaciones" required></textarea></div>
+  <button type="submit">Registrar atención</button>
+</form>
+{% endblock %}

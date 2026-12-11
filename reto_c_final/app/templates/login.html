@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Ingreso por PIN{% endblock %}
+
+{% block login_content %}
+
+<section class="formulario" style="margin:80px auto;">
+    <h1>Atenciones Psicosociales</h1>
+    <p>Ingresa tu PIN para continuar.</p>
+
+    {% if error %}
+        <div class="flash danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="post">
+        <div class="campo">
+            <label for="pin">PIN</label>
+            <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}"
+                   minlength="4" maxlength="6" autocomplete="one-time-code" required autofocus>
+        </div>
+
+        <button type="submit">Ingresar</button>
+    </form>
+</section>
+
+{% endblock %}

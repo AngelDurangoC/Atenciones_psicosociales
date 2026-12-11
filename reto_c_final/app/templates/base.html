@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Atenciones Psicosociales{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+{% macro enlace(endpoint, icono, texto) -%}
+    <a href="{{ url_for(endpoint) }}" class="nav-link">
+        <span class="nav-icon">{{ icono }}</span>
+        <span>{{ texto }}</span>
+    </a>
+{%- endmacro %}
+
+{% if session.usuario_id %}
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">✚</div>
+            <div>
+                <strong>BIENESTAR</strong>
+                <span>Gestión psicosocial</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section-title">MENÚ PRINCIPAL</div>
+
+        <nav class="sidebar-nav">
+            {% if session.usuario_rol == 'aprendiz' %}
+                {{ enlace('atenciones.mis_solicitudes', '♡', 'Mis solicitudes e historial') }}
+                {{ enlace('atenciones.solicitar', '+', 'Solicitar atención') }}
+            {% elif session.usuario_rol == 'profesional' %}
+                {{ enlace('aprendices.lista', '♙', 'Buscar aprendiz') }}
+                {{ enlace('atenciones.lista', '♡', 'Atenciones') }}
+                {{ enlace('seguimientos.lista', '◷', 'Seguimientos') }}
+            {% elif session.usuario_rol == 'coordinador' %}
+                {{ enlace('estadisticas.index', '▥', 'Estadísticas') }}
+            {% elif session.usuario_rol == 'administrador' %}
+                <div class="sidebar-section-title">ADMINISTRACIÓN</div>
+                {{ enlace('admin.usuarios', '⚙', 'Gestionar perfiles y roles') }}
+                {{ enlace('auditoria.index', '☰', 'Registro de auditoría') }}
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="user-avatar">{{ session.usuario_nombre[0] | upper }}</div>
+                <div class="user-info">
+                    <strong>{{ session.usuario_nombre }}</strong>
+                    <span>{{ session.usuario_rol | capitalize }}</span>
+                </div>
+            </div>
+
+            <form method="post" action="{{ url_for('logout') }}">
+                <button type="submit" class="logout-link">↪ Cerrar sesión</button>
+            </form>
+        </div>
+
+    </aside>
+
+    <div class="main-area">
+
+        <header class="topbar">
+            <div>
+                <span class="topbar-subtitle">PLATAFORMA DE BIENESTAR</span>
+                <h2>Panel de {{ session.usuario_rol | capitalize }}</h2>
+            </div>
+
+            <div class="topbar-status">
+                <span class="status-dot"></span>
+                Sistema activo
+            </div>
+        </header>
+
+        <main class="contenedor">
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+                {% for categoria, mensaje in mensajes %}
+                    <div class="flash {{ categoria }}">{{ mensaje }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<main class="contenedor">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+            <div class="flash {{ categoria }}">{{ mensaje }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block login_content %}{% endblock %}
+</main>
+
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
