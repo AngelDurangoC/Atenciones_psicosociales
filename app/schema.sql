@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nombre TEXT NOT NULL,
     usuario TEXT NOT NULL UNIQUE,
-    password TEXT NOT NULL,
+    pin TEXT NOT NULL UNIQUE,
     rol TEXT NOT NULL DEFAULT 'psicologo',
     coordinacion TEXT,
     activo INTEGER NOT NULL DEFAULT 1,

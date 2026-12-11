@@ -14,35 +14,46 @@ def autenticar_usuario(usuario, password):
     return None
 
 
+def autenticar_por_pin(pin):
+    db = get_db()
+    row = db.execute(
+        "SELECT * FROM usuarios WHERE pin = ? AND activo = 1",
+        (pin,),
+    ).fetchone()
+    if row:
+        return row
+    return None
+
+
 def listar_usuarios():
     return get_db().execute(
-        "SELECT id, nombre, usuario, rol, coordinacion, activo, creado_en FROM usuarios ORDER BY nombre"
+        "SELECT id, nombre, usuario, pin, rol, coordinacion, activo, creado_en FROM usuarios ORDER BY nombre"
     ).fetchall()
 
 
 def obtener_usuario(usuario_id):
     return get_db().execute(
-        "SELECT id, nombre, usuario, rol, coordinacion, activo, creado_en FROM usuarios WHERE id = ?",
+        "SELECT id, nombre, usuario, pin, rol, coordinacion, activo, creado_en FROM usuarios WHERE id = ?",
         (usuario_id,),
     ).fetchone()
 
 
-def crear_usuario(nombre, usuario, password, rol="psicologo", activo=1, coordinacion=None):
+def crear_usuario(nombre, usuario, pin, rol="psicologo", activo=1, coordinacion=None):
     db = get_db()
     cursor = db.execute(
-        "INSERT INTO usuarios (nombre, usuario, password, rol, activo, coordinacion) VALUES (?, ?, ?, ?, ?, ?)",
-        (nombre, usuario, generate_password_hash(password), rol, activo, coordinacion),
+        "INSERT INTO usuarios (nombre, usuario, pin, rol, activo, coordinacion) VALUES (?, ?, ?, ?, ?, ?)",
+        (nombre, usuario, pin, rol, activo, coordinacion),
     )
     db.commit()
     return cursor.lastrowid
 
 
-def actualizar_usuario(usuario_id, nombre, usuario, rol, activo, password=None, coordinacion=None):
+def actualizar_usuario(usuario_id, nombre, usuario, rol, activo, pin=None, coordinacion=None):
     db = get_db()
-    if password:
+    if pin is not None:
         db.execute(
-            "UPDATE usuarios SET nombre=?, usuario=?, rol=?, activo=?, password=?, coordinacion=? WHERE id=?",
-            (nombre, usuario, rol, activo, generate_password_hash(password), coordinacion, usuario_id),
+            "UPDATE usuarios SET nombre=?, usuario=?, rol=?, activo=?, pin=?, coordinacion=? WHERE id=?",
+            (nombre, usuario, rol, activo, pin, coordinacion, usuario_id),
         )
     else:
         db.execute(

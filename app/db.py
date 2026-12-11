@@ -52,10 +52,17 @@ def init_db():
 def seed_db():
     db = get_db()
     if db.execute("SELECT COUNT(*) AS total FROM usuarios").fetchone()["total"] == 0:
-        from werkzeug.security import generate_password_hash
         db.execute(
-            "INSERT INTO usuarios (nombre, usuario, password, rol, coordinacion) VALUES (?, ?, ?, ?, ?)",
-            ("Administrador", "admin", generate_password_hash("admin123"), "administrador", "General"),
+            "INSERT INTO usuarios (nombre, usuario, pin, rol, coordinacion) VALUES (?, ?, ?, ?, ?)",
+            ("Administrador", "admin", "000000", "administrador", "General"),
+        )
+        db.execute(
+            "INSERT INTO usuarios (nombre, usuario, pin, rol, coordinacion) VALUES (?, ?, ?, ?, ?)",
+            ("Coordinador", "coordinador", "111111", "coordinador", "General"),
+        )
+        db.execute(
+            "INSERT INTO usuarios (nombre, usuario, pin, rol, coordinacion) VALUES (?, ?, ?, ?, ?)",
+            ("Psicólogo", "psicologo", "222222", "psicologo", "General"),
         )
         db.commit()
     seed_path = Path(current_app.root_path) / "seed.sql"
