@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Usuario{% endblock %}
+{% block content %}
+<h1>{{ 'Editar' if usuario else 'Nuevo' }} usuario</h1>
+<form class="formulario" method="post">
+  <div class="campo"><label>Nombre</label><input name="nombre" value="{{ usuario.nombre if usuario else '' }}" required></div>
+  <div class="campo"><label>Usuario</label><input name="usuario" value="{{ usuario.usuario if usuario else '' }}" required></div>
+  <div class="campo"><label>Contraseña {{ '(dejar vacío para conservar)' if usuario else '' }}</label><input name="password" type="password" {{ '' if usuario else 'required' }}></div>
+  <div class="campo"><label>Rol</label><select name="rol"><option value="psicologo" {% if not usuario or usuario.rol == 'psicologo' %}selected{% endif %}>Psicólogo</option><option value="coordinador" {% if usuario and usuario.rol == 'coordinador' %}selected{% endif %}>Coordinador</option><option value="administrador" {% if usuario and usuario.rol == 'administrador' %}selected{% endif %}>Administrador</option></select></div>
+  <div class="campo"><label>Coordinación</label><input name="coordinacion" value="{{ usuario.coordinacion if usuario else '' }}"></div>
+  <div class="campo"><label><input name="activo" type="checkbox" {% if not usuario or usuario.activo %}checked{% endif %}> Activo</label></div>
+  <button type="submit">Guardar</button>
+</form>
+{% endblock %}

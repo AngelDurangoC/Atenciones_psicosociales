@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<h1>Panel principal</h1>
+<div class="tarjetas">
+  <div class="tarjeta">Aprendices<strong>{{ resumen.aprendices }}</strong></div>
+  <div class="tarjeta">Atenciones<strong>{{ resumen.atenciones }}</strong></div>
+  <div class="tarjeta">Seguimientos<strong>{{ resumen.seguimientos }}</strong></div>
+  <div class="tarjeta">Atenciones abiertas<strong>{{ resumen.abiertas }}</strong></div>
+</div>
+{% endblock %}
+
+
